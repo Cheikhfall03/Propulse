@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <style>
+        @page {
+            size: A4;
+            margin: 1cm;
+        }
+        body {
+            font-family: Arial, sans-serif;
+            color: #333;
+            line-height: 1.4;
+        }
+        .header {
+            text-align: center;
+            border-bottom: 2px solid #00698f;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+        .name {
+            font-size: 24pt;
+            font-bold: true;
+            color: #00698f;
+            margin-bottom: 5px;
+        }
+        .headline {
+            font-size: 14pt;
+            font-style: italic;
+            color: #666;
+        }
+        .section-title {
+            font-size: 16pt;
+            font-bold: true;
+            color: #00698f;
+            background-color: #f0f0f0;
+            padding: 5px;
+            margin-top: 20px;
+            margin-bottom: 10px;
+        }
+        .skill-item {
+            display: inline-block;
+            background-color: #e0e0e0;
+            padding: 3px 8px;
+            margin: 2px;
+            border-radius: 4px;
+            font-size: 10pt;
+        }
+        .project-item, .milestone-item {
+            margin-bottom: 10px;
+        }
+        .project-title {
+            font-bold: true;
+            font-size: 12pt;
+        }
+        .date {
+            font-size: 10pt;
+            color: #888;
+            float: right;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="name">{{ profile.full_name }}</div>
+        <div class="headline">{{ profile.headline }}</div>
+        <div style="font-size: 10pt; margin-top: 5px;">
+            {{ profile.user.email }}
+        </div>
+    </div>
+
+    <div class="section-title">À propos</div>
+    <p>{{ profile.story }}</p>
+
+    <div class="section-title">Compétences Formelles (Analyse IA)</div>
+    <div>
+        {% for skill, context in profile.translated_skills.items %}
+            <span class="skill-item"><strong>{{ skill }}</strong>: {{ context }}</span>
+        {% endfor %}
+    </div>
+
+    {% if profile.projects.all %}
+    <div class="section-title">Projets et Réalisations</div>
+    {% for project in profile.projects.all %}
+        <div class="project-item">
+            <span class="date">{{ project.date_completed }}</span>
+            <div class="project-title">{{ project.title }}</div>
+            <div style="font-style: italic;">{{ project.role }}</div>
+            <p>{{ project.description }}</p>
+        </div>
+    {% endfor %}
+    {% endif %}
+
+    <div class="section-title">Valeurs et Aspirations</div>
+    <p><strong>Valeurs :</strong> {{ profile.values }}</p>
+    <p><strong>Objectifs :</strong> {{ profile.aspirations }}</p>
+
+    <div style="margin-top: 30px; text-align: center; font-size: 8pt; color: #aaa; border-top: 1px solid #eee; padding-top: 10px;">
+        Généré par ProPulse - Accélérateur de Carrière Intelligent
+    </div>
+</body>
+</html>
