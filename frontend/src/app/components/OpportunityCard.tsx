@@ -9,8 +9,10 @@ interface OpportunityProps {
   company: string;
   location: string;
   postedDate: string;
+  publishedAt: string | null;
   matchScore: number;
   pitch: string;
+  url: string;
   status: string;
   delay: number;
   onStatusUpdate: () => void;
@@ -22,8 +24,10 @@ export function OpportunityCard({
   company,
   location,
   postedDate,
+  publishedAt,
   matchScore,
   pitch,
+  url,
   status,
   delay,
   onStatusUpdate
@@ -78,6 +82,24 @@ export function OpportunityCard({
               <MapPin className="size-4" />
               <span>{location}</span>
             </div>
+            <div className="flex items-center gap-1.5">
+              <Clock className="size-4" />
+              {publishedAt ? (
+                <span title={`Publiée le ${new Date(publishedAt).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' })}`}>
+                  {(() => {
+                    const diff  = Date.now() - new Date(publishedAt).getTime();
+                    const days  = Math.floor(diff / 86_400_000);
+                    const hours = Math.floor(diff / 3_600_000);
+                    if (hours < 24)  return `En ligne depuis ${hours}h`;
+                    if (days < 30)   return `En ligne depuis ${days} jour${days > 1 ? 's' : ''}`;
+                    const months = Math.floor(days / 30);
+                    return `En ligne depuis ${months} mois`;
+                  })()}
+                </span>
+              ) : (
+                <span className="text-muted-foreground/60 italic text-xs">Durée inconnue</span>
+              )}
+            </div>
           </div>
         </div>
         <div className="flex flex-col items-end gap-2">
@@ -122,15 +144,22 @@ export function OpportunityCard({
           <Sparkles className="size-4" />
           <span>{showPitch ? 'Masquer' : 'Voir'} le pitch IA</span>
         </button>
-        <a 
-          href={pitch.match(/Lien : (https?:\/\/[^\s]+)/)?.[1] || "#"} 
-          target="_blank" 
-          rel="noopener noreferrer"
-          className="px-4 py-2.5 bg-accent text-accent-foreground rounded-lg hover:opacity-90 transition-opacity flex items-center gap-2"
-        >
-          <span>Postuler</span>
-          <ExternalLink className="size-4" />
-        </a>
+        {url ? (
+          <a
+            href={url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="px-4 py-2.5 bg-accent text-accent-foreground rounded-lg hover:opacity-90 transition-opacity flex items-center gap-2"
+          >
+            <span>Postuler</span>
+            <ExternalLink className="size-4" />
+          </a>
+        ) : (
+          <span className="px-4 py-2.5 bg-muted text-muted-foreground rounded-lg flex items-center gap-2 cursor-not-allowed opacity-50 text-sm">
+            <span>Postuler</span>
+            <ExternalLink className="size-4" />
+          </span>
+        )}
       </div>
 
       <motion.div

@@ -1,47 +1,73 @@
-from agents import Agent, Runner, OpenAIChatCompletionsModel
-from openai import AsyncOpenAI
-import os
-import json
-from dotenv import load_dotenv
+"""
+Agent Profiler — traduit un récit informel en compétences professionnelles formelles.
+Utilise CrewAI + Gemini 2.5 Flash.
+"""
+from crewai import Agent, Task, Crew
+from .llm_config import LLMConfigurationError, get_gemini_llm
 
-load_dotenv(override=True)
 
-# Configuration du modèle (on réutilise Groq/Llama3 pour la rapidité et la pertinence)
-groq_client = AsyncOpenAI(base_url="https://api.groq.com/openai/v1", api_key=os.getenv("GROQ_API_KEY"))
-llama3_model = OpenAIChatCompletionsModel(model="llama-3.3-70b-versatile", openai_client=groq_client)
-
-PROFILER_INSTRUCTIONS = """
-Tu es un expert en Ressources Humaines spécialisé dans le marché de l'emploi africain et la valorisation du secteur informel.
-Ta mission est de traduire des récits d'expériences de vie et de petits boulots en compétences professionnelles formelles et "bancables".
-
-RÈGLES :
-1. Analyse le récit fourni par l'utilisateur.
-2. Identifie les compétences transversales (soft skills) et techniques (hard skills).
-3. Reformule-les en utilisant un vocabulaire professionnel standard (ex: "vendre au marché" devient "Techniques de vente directe et négociation").
-4. Retourne UNIQUEMENT un objet JSON valide au format suivant :
-{
-  "headline": "Titre pro suggéré",
-  "skills": {
-    "Compétence 1": "Brève explication du contexte",
-    "Compétence 2": "Brève explication du contexte"
-  }
-}
+PROFILER_BACKSTORY = """
+Tu es un expert en Ressources Humaines avec 20 ans d'expérience sur le marché de
+l'emploi africain, spécialisé dans la valorisation du secteur informel.
+Tu excelles à identifier les compétences cachées dans les expériences de vie
+quotidiennes et à les reformuler en termes professionnels reconnus par les recruteurs.
 """
 
-profiler_agent = Agent(
-    name="Agent_Profiler",
-    model=llama3_model,
-    instructions=PROFILER_INSTRUCTIONS
-)
 
-async def translate_profile_skills(skills_narrative: str):
-    """Traduit un récit de compétences en JSON formel."""
-    message = f"Voici mon récit de compétences : {skills_narrative}"
+def translate_profile_skills(skills_narrative: str) -> str | None:
+    """
+    Traduit un récit de compétences informelles en JSON de compétences formelles.
+
+    Args:
+        skills_narrative: Récit libre de l'utilisateur décrivant ses expériences.
+
+    Returns:
+        String JSON avec headline et skills, ou None en cas d'erreur.
+    """
+    llm = get_gemini_llm()
+
+    profiler_agent = Agent(
+        role="Expert RH Spécialiste Marché Africain",
+        goal="Transformer des récits d'expériences informelles en compétences professionnelles valorisables",
+        backstory=PROFILER_BACKSTORY,
+        llm=llm,
+        verbose=False,
+    )
+
+    profiler_task = Task(
+        description=f"""
+        Analyse ce récit de compétences et traduis-le en compétences professionnelles formelles.
+
+        Récit fourni :
+        ---
+        {skills_narrative}
+        ---
+
+        RÈGLES STRICTES :
+        1. Identifie toutes les compétences transversales (soft skills) ET techniques (hard skills).
+        2. Reformule chaque compétence en vocabulaire professionnel standard.
+           Exemple : "vendre au marché" → "Techniques de vente directe et négociation commerciale"
+        3. Suggère un titre professionnel (headline) adapté au profil.
+        4. Retourne UNIQUEMENT un objet JSON valide, sans texte avant ou après :
+        {{
+          "headline": "Titre professionnel suggéré",
+          "skills": {{
+            "Compétence 1": "Brève explication du contexte d'acquisition",
+            "Compétence 2": "Brève explication du contexte d'acquisition"
+          }}
+        }}
+        """,
+        expected_output="Un objet JSON valide avec les clés 'headline' (string) et 'skills' (objet clé-valeur).",
+        agent=profiler_agent,
+    )
+
+    crew = Crew(agents=[profiler_agent], tasks=[profiler_task], verbose=False)
+
     try:
-        result = await Runner.run(profiler_agent, message)
-        # On suppose que le résultat est un string JSON propre. 
-        # On pourrait ajouter une étape de nettoyage si nécessaire.
-        return result.final_output
+        result = crew.kickoff()
+        return result.raw
+    except LLMConfigurationError:
+        raise
     except Exception as e:
-        print(f"Erreur lors de la traduction des compétences : {e}")
+        print(f"[ProfilerAgent] Erreur lors de la traduction des compétences : {e}")
         return None

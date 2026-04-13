@@ -16,16 +16,18 @@ Le marché de l'emploi au Sénégal est marqué par une forte économie informel
 
 - **Backend :** Django 6.0, Django Rest Framework.
 - **Frontend :** React 18, Vite, TypeScript, Tailwind CSS.
-- **IA & Agents :** Llama 3.3 (via Groq), Tavily Search API.
+- **IA & Agents :** Gemini 2.5 Flash, CrewAI, Tavily Search API.
 - **Animations :** Motion (framer-motion).
 - **Base de données :** SQLite.
+- **Email :** SMTP Gmail pour rapports automatisés.
+- **Voix :** Web Speech API du navigateur (SpeechRecognition + SpeechSynthesis).
 
 ## 🚀 Installation et Démarrage
 
 ### 1. Prérequis
 - Python 3.10+
 - Node.js 18+
-- Clés API : Groq, Tavily, et un mot de passe d'application Gmail (pour le Scout).
+- Clés API : Google AI Studio, Tavily, et un mot de passe d'application Gmail.
 
 ### 2. Configuration du Backend
 ```bash
@@ -43,7 +45,7 @@ source venv/bin/activate
 pip install django djangorestframework django-cors-headers openai-agents tavily-python python-dotenv
 
 # Configurer le fichier .env (à la racine)
-# GROQ_API_KEY=votre_cle
+# GOOGLE_API_KEY=votre_cle
 # TAVILY_API_KEY=votre_cle
 # GMAIL_USER=votre_email
 # GMAIL_APP_PASSWORD=votre_mot_de_passe_app
@@ -74,12 +76,40 @@ Analyse le récit utilisateur (`skills_context`) et le transforme en :
 - Un titre professionnel percutant (`headline`).
 - Une liste de compétences formelles (`translated_skills`) stockée en JSON.
 
-### Agent Scout
-Déclenche une veille automatisée :
-1. Recherche sur le web via Tavily.
-2. Analyse de l'adéquation profil/offre.
-3. Génération d'un pitch de candidature personnalisé.
-4. Envoi d'un rapport complet par Email.
+### Agent Scout (Recherche d'Opportunités)
+Veille automatisée avec architecture fiable :
+
+**Architecture** :
+1. **Tavily Search (Direct en Python)** → Récupère et valide les offres. Les URLs sont garanties valides.
+2. **Filtrage Intelligent** → Rejet des URLs suspectes, vérification mots-clés emploi, déduplication par domaine.
+3. **LLM Analyse** → Réception des résultats indexés, sélection des 3 meilleures, génération de pitches.
+4. **Python Assemble** → Construction des opportunités finales avec vraies URLs (LLM ne peut pas les modifier).
+
+**Garanties** :
+- ✅ URLs 100% fiables (validation stricte + source Tavily)
+- ✅ Contenu pertinent (filtrage mots-clés)
+- ✅ Logging détaillé de chaque étape
+- ✅ Rapport email automatique
+
+**Données** : Titre, secteur, score matching, pitch personnalisé, URL, date publication ("En ligne depuis 3 jours")
+
+### Agent Interviewer (Simulateur d'Entretien)
+Simulation d'entretien avec retour vocal optionnel :
+
+**LLM** :
+1. **Gemini 2.5 Flash** est utilisé côté backend via CrewAI pour générer les réponses du recruteur.
+2. Le modèle reçoit le résumé du profil, l'historique de la conversation et le dernier message utilisateur.
+3. Il renvoie uniquement du texte en français : feedback bref + une question suivante.
+
+**Mode vocal** :
+1. **Reconnaissance vocale** côté frontend via `SpeechRecognition` ou `webkitSpeechRecognition`.
+2. **Synthèse vocale** côté frontend via `window.speechSynthesis`.
+3. La voix n'est donc pas générée par Gemini : le navigateur lit à voix haute le texte renvoyé par le backend.
+
+**Authentification** :
+- API sécurisée par **DRF TokenAuthentication**.
+- Le frontend envoie `Authorization: Token ...` sur les requêtes protégées.
+- Le token est renouvelé lors d'un changement de mot de passe.
 
 ## 📂 Structure du Projet
 

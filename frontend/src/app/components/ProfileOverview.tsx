@@ -1,8 +1,10 @@
 import { motion, AnimatePresence } from 'motion/react';
-import { Sparkles, TrendingUp, CheckCircle2, ArrowRight, Edit3, FileDown } from 'lucide-react';
+import { Sparkles, TrendingUp, CheckCircle2, ArrowRight, Edit3, FileDown, ClipboardList } from 'lucide-react';
 import { translateSkills, exportCV } from '../../lib/api';
+import { toast } from 'sonner';
 import { useState } from 'react';
 import { ProfileEditForm } from './ProfileEditForm';
+import { CVProfileEditor } from './CVProfileEditor';
 
 interface ProfileOverviewProps {
   profile: any;
@@ -13,14 +15,21 @@ export function ProfileOverview({ profile, onProfileUpdate }: ProfileOverviewPro
   const [isTranslating, setIsTranslating] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
+  const [isCVEditing, setIsCVEditing] = useState(false);
   const profileCompletion = profile?.translated_skills ? 100 : 75;
   const translatedSkills = profile?.translated_skills ? Object.keys(profile.translated_skills) : [];
+  const canTranslate = Boolean(profile?.skills_context?.trim());
 
   const handleTranslate = async () => {
     if (!profile?.id) return;
+    if (!canTranslate) {
+      toast.error("Ajoutez d'abord un récit de compétences avant de lancer l'analyse IA.");
+      return;
+    }
     setIsTranslating(true);
     try {
       await translateSkills(profile.id);
+      toast.success("Profil enrichi par l'IA.");
       onProfileUpdate();
     } catch (err) {
       console.error(err);
@@ -40,9 +49,9 @@ export function ProfileOverview({ profile, onProfileUpdate }: ProfileOverviewPro
       document.body.appendChild(a);
       a.click();
       window.URL.revokeObjectURL(url);
-    } catch (err) {
-      console.error(err);
-      alert("Erreur lors de l'exportation du CV.");
+      toast.success("CV téléchargé !");
+    } catch {
+      // toast déjà affiché par handleResponse
     } finally {
       setIsExporting(false);
     }
@@ -57,10 +66,17 @@ export function ProfileOverview({ profile, onProfileUpdate }: ProfileOverviewPro
     >
       <AnimatePresence>
         {isEditing && (
-          <ProfileEditForm 
-            profile={profile} 
-            onClose={() => setIsEditing(false)} 
+          <ProfileEditForm
+            profile={profile}
+            onClose={() => setIsEditing(false)}
             onUpdate={onProfileUpdate}
+          />
+        )}
+        {isCVEditing && (
+          <CVProfileEditor
+            profile={profile}
+            onClose={() => setIsCVEditing(false)}
+            onUpdate={() => { onProfileUpdate(); }}
           />
         )}
       </AnimatePresence>
@@ -86,7 +102,14 @@ export function ProfileOverview({ profile, onProfileUpdate }: ProfileOverviewPro
           </p>
         </div>
         <div className="flex gap-3">
-          <button 
+          <button
+            onClick={() => setIsCVEditing(true)}
+            className="px-5 py-2.5 border border-accent/50 text-accent rounded-lg hover:bg-accent/10 transition-colors flex items-center gap-2"
+          >
+            <ClipboardList className="size-4" />
+            <span>Compléter mon CV</span>
+          </button>
+          <button
             onClick={handleExportCV}
             disabled={isExporting}
             className="px-5 py-2.5 border border-border rounded-lg hover:bg-muted transition-colors flex items-center gap-2 disabled:opacity-50"
@@ -96,8 +119,9 @@ export function ProfileOverview({ profile, onProfileUpdate }: ProfileOverviewPro
           </button>
           <button 
             onClick={handleTranslate}
-            disabled={isTranslating}
+            disabled={isTranslating || !canTranslate}
             className="px-5 py-2.5 bg-accent text-accent-foreground rounded-lg hover:opacity-90 transition-opacity flex items-center gap-2 disabled:opacity-50"
+            title={canTranslate ? "Analyser le récit de compétences" : "Ajoutez d'abord un récit de compétences"}
           >
             <Sparkles className={`size-4 ${isTranslating ? 'animate-spin' : ''}`} />
             <span>{isTranslating ? 'Analyse en cours...' : 'Améliorer le profil'}</span>

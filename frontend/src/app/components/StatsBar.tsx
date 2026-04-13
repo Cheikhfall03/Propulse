@@ -1,5 +1,5 @@
 import { motion } from 'motion/react';
-import { Eye, Briefcase, TrendingUp, Sparkles } from 'lucide-react';
+import { Send, Briefcase, TrendingUp, Sparkles } from 'lucide-react';
 
 interface StatsBarProps {
   profile?: any;
@@ -7,15 +7,17 @@ interface StatsBarProps {
 
 export function StatsBar({ profile }: StatsBarProps) {
   const skillCount = profile?.translated_skills ? Object.keys(profile.translated_skills).length : 0;
-  const oppCount = profile?.opportunities ? profile.opportunities.length : 0;
-  
+  const opportunities: any[] = profile?.opportunities ?? [];
+  const oppCount    = opportunities.length;
+  const appliedCount = opportunities.filter((o: any) => o.status === 'APPLIED').length;
+
   const stats = [
     {
-      label: "Vues du profil",
-      value: (profile?.views || 0).toString(),
-      change: "+2",
-      trend: "up",
-      icon: Eye
+      label: "Candidatures envoyées",
+      value: appliedCount.toString(),
+      change: appliedCount > 0 ? `sur ${oppCount} offre${oppCount > 1 ? 's' : ''}` : "Aucune encore",
+      trend: appliedCount > 0 ? "up" : "neutral",
+      icon: Send
     },
     {
       label: "Opportunités actives",

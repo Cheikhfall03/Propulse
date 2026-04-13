@@ -1,102 +1,326 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <style>
-        @page {
-            size: A4;
-            margin: 1cm;
-        }
-        body {
-            font-family: Arial, sans-serif;
-            color: #333;
-            line-height: 1.4;
-        }
-        .header {
-            text-align: center;
-            border-bottom: 2px solid #00698f;
-            padding-bottom: 10px;
-            margin-bottom: 20px;
-        }
-        .name {
-            font-size: 24pt;
-            font-bold: true;
-            color: #00698f;
-            margin-bottom: 5px;
-        }
-        .headline {
-            font-size: 14pt;
-            font-style: italic;
-            color: #666;
-        }
-        .section-title {
-            font-size: 16pt;
-            font-bold: true;
-            color: #00698f;
-            background-color: #f0f0f0;
-            padding: 5px;
-            margin-top: 20px;
-            margin-bottom: 10px;
-        }
-        .skill-item {
-            display: inline-block;
-            background-color: #e0e0e0;
-            padding: 3px 8px;
-            margin: 2px;
-            border-radius: 4px;
-            font-size: 10pt;
-        }
-        .project-item, .milestone-item {
-            margin-bottom: 10px;
-        }
-        .project-title {
-            font-bold: true;
-            font-size: 12pt;
-        }
-        .date {
-            font-size: 10pt;
-            color: #888;
-            float: right;
-        }
-    </style>
+  <meta charset="UTF-8">
+  <style>
+    @page { size: A4; margin: 2cm 2.2cm; }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "DejaVu Serif", Georgia, "Times New Roman", serif;
+      font-size: 10pt;
+      color: #111;
+      line-height: 1.5;
+      background: #fff;
+    }
+
+    /* ── HEADER ──────────────────────────────────────────────────────────────── */
+    .header { text-align: center; margin-bottom: 14px; }
+
+    .name {
+      font-size: 22pt;
+      font-weight: bold;
+      letter-spacing: 2px;
+      margin-bottom: 4px;
+    }
+
+    .title {
+      font-size: 11pt;
+      font-weight: bold;
+      margin-bottom: 8px;
+    }
+
+    .contact-row {
+      font-size: 9pt;
+      color: #222;
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 0 14px;
+      line-height: 1.8;
+    }
+
+    .contact-row span { white-space: nowrap; }
+
+    /* ── SECTIONS ────────────────────────────────────────────────────────────── */
+    .section { margin-bottom: 13px; }
+
+    .sec-title {
+      font-size: 10pt;
+      font-weight: bold;
+      text-transform: uppercase;
+      color: #1a6b8a;
+      border-bottom: 1.5px solid #1a6b8a;
+      padding-bottom: 2px;
+      margin-bottom: 8px;
+      letter-spacing: 0.5px;
+    }
+
+    /* ── PROFIL ──────────────────────────────────────────────────────────────── */
+    .profil-text {
+      font-size: 9.5pt;
+      text-align: justify;
+      line-height: 1.55;
+      padding-left: 14px;
+    }
+
+    /* ── COMPÉTENCES ─────────────────────────────────────────────────────────── */
+    .skill-item {
+      font-size: 9.5pt;
+      margin-bottom: 4px;
+      padding-left: 4px;
+      display: flex;
+      gap: 4px;
+    }
+    .skill-bullet { flex-shrink: 0; }
+    .skill-cat { font-weight: bold; }
+
+    /* ── EXPÉRIENCES ─────────────────────────────────────────────────────────── */
+    .exp-entry { margin-bottom: 10px; }
+
+    .exp-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+
+    .exp-poste { font-size: 10pt; font-weight: bold; }
+    .exp-dates { font-size: 9.5pt; font-weight: bold; white-space: nowrap; margin-left: 8px; }
+    .exp-company { font-size: 9.5pt; font-style: italic; margin-bottom: 3px; }
+
+    .exp-bullets { padding-left: 18px; margin-top: 3px; }
+    .exp-bullets li {
+      font-size: 9.5pt;
+      margin-bottom: 2px;
+      list-style-type: disc;
+    }
+
+    /* ── PROJETS ─────────────────────────────────────────────────────────────── */
+    .proj-item {
+      font-size: 9.5pt;
+      margin-bottom: 5px;
+      padding-left: 4px;
+      display: flex;
+      gap: 4px;
+    }
+    .proj-name { font-weight: bold; }
+
+    /* ── FORMATION ───────────────────────────────────────────────────────────── */
+    .edu-entry { margin-bottom: 8px; }
+
+    .edu-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+
+    .edu-degree { font-size: 10pt; font-weight: bold; }
+    .edu-years { font-size: 9.5pt; font-weight: bold; white-space: nowrap; margin-left: 8px; }
+    .edu-school { font-size: 9.5pt; font-style: italic; margin-top: 1px; }
+
+    /* ── CERTIFICATIONS ──────────────────────────────────────────────────────── */
+    .cert-list { padding-left: 20px; }
+    .cert-list li { font-size: 9.5pt; margin-bottom: 3px; list-style-type: disc; }
+
+    /* ── LANGUES & SOFT SKILLS ───────────────────────────────────────────────── */
+    .lang-line { font-size: 9.5pt; margin-bottom: 3px; }
+
+    /* ── DISTINCTIONS ────────────────────────────────────────────────────────── */
+    .achiev-list { padding-left: 20px; }
+    .achiev-list li { font-size: 9.5pt; margin-bottom: 3px; list-style-type: disc; }
+  </style>
 </head>
 <body>
-    <div class="header">
-        <div class="name">{{ profile.full_name }}</div>
-        <div class="headline">{{ profile.headline }}</div>
-        <div style="font-size: 10pt; margin-top: 5px;">
-            {{ profile.user.email }}
-        </div>
-    </div>
 
-    <div class="section-title">À propos</div>
-    <p>{{ profile.story }}</p>
-
-    <div class="section-title">Compétences Formelles (Analyse IA)</div>
-    <div>
-        {% for skill, context in profile.translated_skills.items %}
-            <span class="skill-item"><strong>{{ skill }}</strong>: {{ context }}</span>
-        {% endfor %}
-    </div>
-
-    {% if profile.projects.all %}
-    <div class="section-title">Projets et Réalisations</div>
-    {% for project in profile.projects.all %}
-        <div class="project-item">
-            <span class="date">{{ project.date_completed }}</span>
-            <div class="project-title">{{ project.title }}</div>
-            <div style="font-style: italic;">{{ project.role }}</div>
-            <p>{{ project.description }}</p>
-        </div>
-    {% endfor %}
+  <!-- ══════════════════════════════════════════════════════════════════════════
+       EN-TÊTE
+  ══════════════════════════════════════════════════════════════════════════════ -->
+  <div class="header">
+    <div class="name">{{ profile.full_name }}</div>
+    {% if profile.headline %}
+    <div class="title">{{ profile.headline }}</div>
     {% endif %}
-
-    <div class="section-title">Valeurs et Aspirations</div>
-    <p><strong>Valeurs :</strong> {{ profile.values }}</p>
-    <p><strong>Objectifs :</strong> {{ profile.aspirations }}</p>
-
-    <div style="margin-top: 30px; text-align: center; font-size: 8pt; color: #aaa; border-top: 1px solid #eee; padding-top: 10px;">
-        Généré par ProPulse - Accélérateur de Carrière Intelligent
+    <div class="contact-row">
+      {% if profile.city or profile.country %}
+      <span>&#9679; {{ profile.city }}{% if profile.city and profile.country %}, {% endif %}{{ profile.country }}</span>
+      {% endif %}
+      {% if profile.phone %}
+      <span>&#9990; {{ profile.phone }}</span>
+      {% endif %}
+      {% if profile.user.email %}
+      <span>&#9993; {{ profile.user.email }}</span>
+      {% endif %}
+      {% if profile.linkedin_url %}
+      <span>&#8203;in {{ profile.linkedin_url }}</span>
+      {% endif %}
+      {% if profile.github_url %}
+      <span>&#9670; {{ profile.github_url }}</span>
+      {% endif %}
+      {% if profile.portfolio_url %}
+      <span>&#9671; {{ profile.portfolio_url }}</span>
+      {% endif %}
     </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════════════════════
+       PROFIL PROFESSIONNEL
+  ══════════════════════════════════════════════════════════════════════════════ -->
+  {% if profile.story %}
+  <div class="section">
+    <div class="sec-title">Profil Professionnel</div>
+    <p class="profil-text">{{ profile.story }}</p>
+  </div>
+  {% endif %}
+
+  <!-- ══════════════════════════════════════════════════════════════════════════
+       COMPÉTENCES TECHNIQUES
+  ══════════════════════════════════════════════════════════════════════════════ -->
+  {% if profile.translated_skills %}
+  <div class="section">
+    <div class="sec-title">Compétences Techniques</div>
+    {% for skill, context in profile.translated_skills.items %}
+    <div class="skill-item">
+      <span class="skill-bullet">•</span>
+      <span><span class="skill-cat">{{ skill }} :</span> {{ context }}</span>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <!-- ══════════════════════════════════════════════════════════════════════════
+       EXPÉRIENCES PROFESSIONNELLES
+  ══════════════════════════════════════════════════════════════════════════════ -->
+  {% if profile.work_experiences.all %}
+  <div class="section">
+    <div class="sec-title">Expériences Professionnelles</div>
+    {% for exp in profile.work_experiences.all %}
+    <div class="exp-entry">
+      <div class="exp-header">
+        <div class="exp-poste">{{ exp.title }}</div>
+        <div class="exp-dates">
+          {{ exp.start_date|date:"F Y" }} &ndash;
+          {% if exp.is_current %}Présent{% else %}{{ exp.end_date|date:"F Y" }}{% endif %}
+        </div>
+      </div>
+      <div class="exp-company">
+        {{ exp.company }}{% if exp.location %}, {{ exp.location }}{% endif %}
+      </div>
+      {% if exp.description %}
+      <ul class="exp-bullets">
+        {% for line in exp.description.splitlines %}
+        {% if line.strip %}
+        <li>{{ line }}</li>
+        {% endif %}
+        {% endfor %}
+      </ul>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <!-- ══════════════════════════════════════════════════════════════════════════
+       PROJETS MAJEURS
+  ══════════════════════════════════════════════════════════════════════════════ -->
+  {% if profile.projects.all %}
+  <div class="section">
+    <div class="sec-title">Projets Majeurs</div>
+    {% for project in profile.projects.all %}
+    <div class="proj-item">
+      <span class="skill-bullet">•</span>
+      <span>
+        <span class="proj-name">{{ project.title }}{% if project.role %} &ndash; {{ project.role }}{% endif %} :</span>
+        {{ project.description }}
+        {% if project.technologies %}
+        <span style="color:#555;font-size:8.5pt;">({{ project.technologies }})</span>
+        {% endif %}
+      </span>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <!-- ══════════════════════════════════════════════════════════════════════════
+       FORMATION
+  ══════════════════════════════════════════════════════════════════════════════ -->
+  {% if profile.educations.all %}
+  <div class="section">
+    <div class="sec-title">Formation</div>
+    {% for edu in profile.educations.all %}
+    <div class="edu-entry">
+      <div class="edu-header">
+        <div class="edu-degree">
+          {{ edu.get_degree_display }}{% if edu.field_of_study %} &mdash; {{ edu.field_of_study }}{% endif %}
+        </div>
+        <div class="edu-years">
+          {{ edu.start_year }} &ndash;
+          {% if edu.is_current %}En cours{% else %}{{ edu.end_year }}{% endif %}
+        </div>
+      </div>
+      <div class="edu-school">
+        {{ edu.institution }}{% if edu.location %}, {{ edu.location }}{% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <!-- ══════════════════════════════════════════════════════════════════════════
+       CERTIFICATIONS
+  ══════════════════════════════════════════════════════════════════════════════ -->
+  {% if profile.certifications.all %}
+  <div class="section">
+    <div class="sec-title">Certifications</div>
+    <ul class="cert-list">
+      {% for cert in profile.certifications.all %}
+      <li>
+        {{ cert.name }}{% if cert.issuer %} ({{ cert.issuer }}){% endif %}
+        {% if cert.date_obtained %}<span style="color:#555;font-size:8.5pt;"> &mdash; {{ cert.date_obtained|date:"Y" }}</span>{% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+
+  <!-- ══════════════════════════════════════════════════════════════════════════
+       LANGUES & SOFT SKILLS
+  ══════════════════════════════════════════════════════════════════════════════ -->
+  {% if profile.languages.all or profile.values or profile.aspirations %}
+  <div class="section">
+    <div class="sec-title">Langues &amp; Soft Skills</div>
+    {% if profile.languages.all %}
+    <div class="lang-line">
+      <strong>Langues :</strong>
+      {% for lang in profile.languages.all %}{{ lang.name }} ({{ lang.get_level_display }}){% if not forloop.last %}, {% endif %}{% endfor %}.
+    </div>
+    {% endif %}
+    {% if profile.values %}
+    <div class="lang-line"><strong>Valeurs :</strong> {{ profile.values }}</div>
+    {% endif %}
+    {% if profile.aspirations %}
+    <div class="lang-line"><strong>Objectifs :</strong> {{ profile.aspirations }}</div>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  <!-- ══════════════════════════════════════════════════════════════════════════
+       DISTINCTIONS & PRIX
+  ══════════════════════════════════════════════════════════════════════════════ -->
+  {% if profile.achievements.all %}
+  <div class="section">
+    <div class="sec-title">Distinctions &amp; Prix</div>
+    <ul class="achiev-list">
+      {% for ach in profile.achievements.all %}
+      <li>
+        <strong>{{ ach.title }}</strong>
+        {% if ach.category %} &mdash; {{ ach.category }}{% endif %}
+        {% if ach.date_earned %}<span style="color:#555;font-size:8.5pt;"> ({{ ach.date_earned|date:"Y" }})</span>{% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+
 </body>
 </html>
