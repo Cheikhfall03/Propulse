@@ -1,130 +1,70 @@
-# 🚀 ProPulse
+# ProPulse
 
-**ProPulse** est une plateforme d'accélération de carrière hybride conçue pour le marché sénégalais. Elle utilise l'Intelligence Artificielle pour formaliser les compétences issues du secteur informel et connecter intelligemment les talents aux opportunités locales.
+ProPulse is an AI career platform built for the Senegalese job market, where much of the work happens in the informal sector. It turns a person's own account of their experience into standardized, verifiable skills and connects them with local opportunities. *Version française : [README.fr.md](README.fr.md).*
 
-![Logo ProPulse](static/logo.png) *(Note: Assurez-vous d'avoir le logo dans le dossier static)*
+## What it does
 
-## 🌟 Concept Central
+- **Augmented storytelling**: an AI agent reads a user's life story and extracts formal professional skills and a headline.
+- **Scout agent**: searches job sources (LinkedIn, Emploi.sn, Expat-Dakar) and returns tailored opportunities with verified links.
+- **Proof of work**: a portfolio of milestones, projects and achievements that replaces a static CV.
+- **Interview simulator**: practice interviews with feedback, with optional voice input and output in the browser.
 
-Le marché de l'emploi au Sénégal est marqué par une forte économie informelle. ProPulse agit comme une **infrastructure de confiance** qui transforme le parcours de vie en capital professionnel :
+## Stack
 
-- **Storytelling Augmenté :** Une IA analyse votre récit de vie pour extraire des compétences professionnelles standardisées.
-- **Agent Scout :** Un agent autonome qui scanne LinkedIn, Emploi.sn et Expat-Dakar pour vous trouver des opportunités sur mesure.
-- **Preuve par l'Action :** Un portfolio de preuves (jalons, projets, réalisations) qui remplace le CV statique.
+| Part | Choice |
+|---|---|
+| Backend | Django, Django REST Framework, token authentication |
+| Frontend | React 18, Vite, TypeScript, Tailwind CSS |
+| AI and agents | Gemini 2.5 Flash, CrewAI, Tavily Search API |
+| Database | SQLite |
+| Email | Gmail SMTP for automated reports |
+| Voice | Browser Web Speech API |
 
-## 🛠️ Stack Technique
+## The agents
 
-- **Backend :** Django 6.0, Django Rest Framework.
-- **Frontend :** React 18, Vite, TypeScript, Tailwind CSS.
-- **IA & Agents :** Gemini 2.5 Flash, CrewAI, Tavily Search API.
-- **Animations :** Motion (framer-motion).
-- **Base de données :** SQLite.
-- **Email :** SMTP Gmail pour rapports automatisés.
-- **Voix :** Web Speech API du navigateur (SpeechRecognition + SpeechSynthesis).
+**Profiler.** Turns the user's story (`skills_context`) into a professional headline and a JSON list of formal skills.
 
-## 🚀 Installation et Démarrage
+**Scout.** A pipeline designed so links cannot be invented:
+1. Tavily search runs directly in Python and returns the offers.
+2. Filtering rejects suspicious URLs, checks job keywords and deduplicates by domain.
+3. The LLM ranks the indexed results, keeps the best three and writes a short pitch for each.
+4. Python assembles the final opportunities with the original URLs, which the LLM cannot change.
 
-### 1. Prérequis
-- Python 3.10+
-- Node.js 18+
-- Clés API : Google AI Studio, Tavily, et un mot de passe d'application Gmail.
+**Interviewer.** Gemini 2.5 Flash, called through CrewAI, receives the profile summary and the conversation and returns brief feedback plus the next question. Speech recognition and synthesis run in the browser.
 
-### 2. Configuration du Backend
+## Run locally
+
+Requires Python 3.10+, Node.js 18+, and keys for Google AI Studio and Tavily (plus a Gmail app password for email reports).
+
 ```bash
-# Accéder au dossier
+# Backend
 cd backend
-
-# Créer l'environnement virtuel
-python -m venv venv
-# Activer (Windows)
-.\venv\Scripts\activate
-# Activer (Linux/Mac)
-source venv/bin/activate
-
-# Installer les dépendances
-pip install django djangorestframework django-cors-headers openai-agents tavily-python python-dotenv
-
-# Configurer le fichier .env (à la racine)
-# GOOGLE_API_KEY=votre_cle
-# TAVILY_API_KEY=votre_cle
-# GMAIL_USER=votre_email
-# GMAIL_APP_PASSWORD=votre_mot_de_passe_app
-
-# Migrer la base de données
+python -m venv venv && source venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env    # then fill in the keys
 python manage.py migrate
-
-# Lancer le serveur
 python manage.py runserver
 ```
 
-### 3. Configuration du Frontend
 ```bash
-# Accéder au dossier
+# Frontend
 cd frontend
-
-# Installer les dépendances
+cp .env.example .env
 npm install
-
-# Lancer en mode développement
 npm run dev
 ```
 
-## 🤖 Les Agents ProPulse
-
-### Agent Profiler
-Analyse le récit utilisateur (`skills_context`) et le transforme en :
-- Un titre professionnel percutant (`headline`).
-- Une liste de compétences formelles (`translated_skills`) stockée en JSON.
-
-### Agent Scout (Recherche d'Opportunités)
-Veille automatisée avec architecture fiable :
-
-**Architecture** :
-1. **Tavily Search (Direct en Python)** → Récupère et valide les offres. Les URLs sont garanties valides.
-2. **Filtrage Intelligent** → Rejet des URLs suspectes, vérification mots-clés emploi, déduplication par domaine.
-3. **LLM Analyse** → Réception des résultats indexés, sélection des 3 meilleures, génération de pitches.
-4. **Python Assemble** → Construction des opportunités finales avec vraies URLs (LLM ne peut pas les modifier).
-
-**Garanties** :
-- ✅ URLs 100% fiables (validation stricte + source Tavily)
-- ✅ Contenu pertinent (filtrage mots-clés)
-- ✅ Logging détaillé de chaque étape
-- ✅ Rapport email automatique
-
-**Données** : Titre, secteur, score matching, pitch personnalisé, URL, date publication ("En ligne depuis 3 jours")
-
-### Agent Interviewer (Simulateur d'Entretien)
-Simulation d'entretien avec retour vocal optionnel :
-
-**LLM** :
-1. **Gemini 2.5 Flash** est utilisé côté backend via CrewAI pour générer les réponses du recruteur.
-2. Le modèle reçoit le résumé du profil, l'historique de la conversation et le dernier message utilisateur.
-3. Il renvoie uniquement du texte en français : feedback bref + une question suivante.
-
-**Mode vocal** :
-1. **Reconnaissance vocale** côté frontend via `SpeechRecognition` ou `webkitSpeechRecognition`.
-2. **Synthèse vocale** côté frontend via `window.speechSynthesis`.
-3. La voix n'est donc pas générée par Gemini : le navigateur lit à voix haute le texte renvoyé par le backend.
-
-**Authentification** :
-- API sécurisée par **DRF TokenAuthentication**.
-- Le frontend envoie `Authorization: Token ...` sur les requêtes protégées.
-- Le token est renouvelé lors d'un changement de mot de passe.
-
-## 📂 Structure du Projet
+## Project structure
 
 ```text
-ProPulse/
-├── backend/            # Django Project
-│   ├── agents_app/     # Services d'IA et Agents
-│   ├── projects_app/   # Gestion des profils et portfolios
-│   └── config/         # Configuration Django
-├── frontend/           # React + Vite Project
-│   ├── src/
-│   │   ├── app/        # Composants et App
-│   │   └── lib/        # Utilitaires API
-└── static/             # Assets statiques (Logo, etc.)
+backend/
+├── agents_app/     # AI services and agents
+├── projects_app/   # profiles and portfolios
+└── config/         # Django settings
+frontend/
+└── src/
+    ├── app/        # components
+    └── lib/        # API helpers
 ```
 
----
-*Développé pour l'accélération de carrière au Sénégal - 2026.*
+Author: [Cheikh Fall](https://cheikhfall03.github.io)
